@@ -1,0 +1,34 @@
+import type { LucideIcon } from "lucide-react";
+
+interface StatCardProps {
+    title: string;
+    value: number;
+    icon: LucideIcon;
+    description: string;
+}
+
+function StatCard({
+    title, 
+    value, 
+    icon: Icon, 
+    description,
+}: StatCardProps) {
+    return (
+        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5">
+            <div className="flex items-center justify-between">
+                <p className="text-sm text-[var(--text-secondary)]">{title}</p>
+               <div className="rounded-lg bg-[var(--surface-bg)] p-2">
+                   <Icon size={18} className="text-[var(--accent-color)]" />
+                </div>
+            </div>
+            <h2 className="mt-4 text-3xl font-semibold text-[var(--text-primary)]">
+                {value} 
+            </h2>
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                {description}
+            </p>
+        </div>
+    );
+}
+
+export default StatCard; 

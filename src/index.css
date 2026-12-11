@@ -1,0 +1,62 @@
+
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+/* Default theme: Forest */
+:root,
+:root[data-theme="forest"] {
+  --app-bg: #0B1210;
+  --sidebar-bg: #101B16;
+  --card-bg: #121C18;
+  --surface-bg: #1C2B23;
+  --border-color: #26372D;
+  --text-primary: #E5EDE7;
+  --text-secondary: #9BAA9F;
+  --accent-color: #527A60;
+  --accent-hover: #638B70;
+}
+
+/* Light theme: Sage */
+:root[data-theme="sage"] {
+  --app-bg: #F3F5EF;
+  --sidebar-bg: #E8EEE5;
+  --card-bg: #FFFFFF;
+  --surface-bg: #DDE8DC;
+  --border-color: #D0DCCF;
+  --text-primary: #26372D;
+  --text-secondary: #718174;
+  --accent-color: #6F9475;
+  --accent-hover: #587F60;
+}
+
+/* Light theme: Coastal */
+:root[data-theme="coastal"] {
+  --app-bg: #EDF2F7;
+  --sidebar-bg: #E1EAF3;
+  --card-bg: #FFFFFF;
+  --surface-bg: #D5E1EF;
+  --border-color: #CFDAE6;
+  --text-primary: #26384C;
+  --text-secondary: #70849A;
+  --accent-color: #6686AB;
+  --accent-hover: #527397;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+}
