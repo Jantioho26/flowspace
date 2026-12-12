@@ -78,12 +78,14 @@ function Overview() {
           value={projects.length}
           icon={FolderKanban}
           description="Across your workspace"
+          to="/projects"
         />
         <StatCard
           title="Tasks Completed"
           value={completedTasks}
           icon={CheckCircle2}
           description="Tasks marked as done"
+          to="/tasks"
         />
         <StatCard
           title="In Progress"
@@ -128,6 +130,7 @@ function Overview() {
       .map((project) => (
         <ProjectCard
           key={project.id}
+          id={project.id}
           name={project.name}
           description={project.description}
           progress={

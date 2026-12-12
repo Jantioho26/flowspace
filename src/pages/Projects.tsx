@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { Plus, Search, Trash2, Pencil, FolderKanban } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 interface Project {
   id: number;
@@ -10,6 +10,7 @@ interface Project {
   status: "On Track" | "At Risk" | "Completed";
   progress: number;
   dueDate: string;
+  color?: string;
 }
 
 interface Task {
@@ -27,6 +28,7 @@ const initialProjects: Project[] = [
     status: "On Track",
     progress: 75,
     dueDate: "Dec 15, 2026",
+    color: "#A3C4A9",
   },
   {
     id: 2,
@@ -35,6 +37,7 @@ const initialProjects: Project[] = [
     status: "At Risk",
     progress: 45,
     dueDate: "Dec 20, 2026",
+    color: "#D6AD65",
   },
   {
     id: 3,
@@ -43,6 +46,7 @@ const initialProjects: Project[] = [
     status: "Completed",
     progress: 100,
     dueDate: "Nov 28, 2026",
+    color: "#C49ACB",
   },
   {
     id: 4,
@@ -51,27 +55,43 @@ const initialProjects: Project[] = [
     status: "On Track",
     progress: 30,
     dueDate: "Dec 30, 2026",
+    color: "#8FAED6",
   },
 ];
 
 function Projects() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [projects, setProjects] = useState<Project[]>(() => {
     const savedProjects = localStorage.getItem("flowspace-projects");
 
-    return savedProjects
-      ? (JSON.parse(savedProjects) as Project[])
-      : initialProjects;
-  });
-  const [tasks, setTasks] = useState<Task[]>([]);
+    if (savedProjects) {
+      const parsedProjects = JSON.parse(savedProjects) as Project[];
 
-  useEffect(() => {
+      return parsedProjects.map((project) => {
+        const initialProject = initialProjects.find(
+          (item) => item.id === project.id,
+        );
+
+        return {
+          ...project,
+          color: project.color || initialProject?.color,
+        };
+      });
+    }
+
+    return initialProjects;
+  });
+  const [tasks] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("flowspace-tasks");
 
-    setTasks(savedTasks ? (JSON.parse(savedTasks) as Task[]) : []);
-  }, []);
+    return savedTasks ? (JSON.parse(savedTasks) as Task[]) : [];
+  });
 
   useEffect(() => {
     localStorage.setItem("flowspace-projects", JSON.stringify(projects));
+
+    window.dispatchEvent(new Event("flowspace-projects-updated"));
   }, [projects]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -82,6 +102,7 @@ function Projects() {
     status: "On Track" as Project["status"],
     dueDate: "",
   });
+
   const getProjectProgress = (projectId: number) => {
     const projectTasks = tasks.filter((task) => task.projectId === projectId);
 
@@ -114,6 +135,15 @@ function Projects() {
       );
     } else {
       // Create a brand-new project
+      const projectColors = [
+        "#A3C4A9",
+        "#D6AD65",
+        "#8FAED6",
+        "#C49ACB",
+        "#D68F8F",
+        "#83B8B0",
+      ];
+
       const project: Project = {
         id: Date.now(),
         name: newProject.name.trim(),
@@ -121,6 +151,7 @@ function Projects() {
         status: newProject.status,
         progress: 0,
         dueDate: newProject.dueDate,
+        color: projectColors[projects.length % projectColors.length],
       };
 
       setProjects((currentProjects) => [...currentProjects, project]);
@@ -159,7 +190,6 @@ function Projects() {
     setProjects((currentProjects) =>
       currentProjects.filter((project) => project.id !== id),
     );
-
   }
   function handleEditProject(project: Project) {
     setEditingProject(project);
@@ -174,14 +204,10 @@ function Projects() {
     setIsModalOpen(true);
   }
 
-
   const emptyState = (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-10 text-center">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--surface-bg)]">
-        <FolderKanban
-          size={26}
-          className="text-[var(--accent-color)]"
-        />
+        <FolderKanban size={26} className="text-[var(--accent-color)]" />
       </div>
 
       <h3 className="text-lg font-semibold text-[var(--text-primary)]">
@@ -210,7 +236,6 @@ function Projects() {
       </button>
     </div>
   );
-
 
   return (
     <div className="p-8">
@@ -252,7 +277,7 @@ function Projects() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search projects..."
             className="w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-            />
+          />
         </div>
 
         <select
@@ -271,90 +296,90 @@ function Projects() {
 
       {/* Mobile Project Cards */}
       <div className="space-y-4 md:hidden">
-  {filteredProjects.length === 0 ? (
-    emptyState
-        ) : (
-          filteredProjects.map((project) => (
-            <div
-              key={project.id}
-              className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <Link
-                    to={`/projects/${project.id}`}
-                    className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-color)]"
+        {filteredProjects.length === 0
+          ? emptyState
+          : filteredProjects.map((project) => (
+              <div
+                key={project.id}
+                className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      to={`/projects/${project.id}`}
+                      className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-color)]"
+                    >
+                      {project.name}
+                    </Link>
+
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${statusColors[project.status]}`}
                   >
-                    {project.name}
-                  </Link>
-
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    {project.description}
-                  </p>
+                    {project.status}
+                  </span>
                 </div>
 
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${statusColors[project.status]}`}
-                >
-                  {project.status}
-                </span>
-              </div>
+                {/* Progress */}
+                <div className="mt-5">
+                  <div className="mb-2 flex justify-between text-xs text-[var(--text-secondary)]">
+                    <span>Progress</span>
+                    <span>{getProjectProgress(project.id)}%</span>
+                  </div>
 
-              {/* Progress */}
-              <div className="mt-5">
-                <div className="mb-2 flex justify-between text-xs text-[var(--text-secondary)]">
-                  <span>Progress</span>
-                  <span>{getProjectProgress(project.id)}%</span>
+                  <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-bg)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--accent-color)]"
+                      style={{ width: `${getProjectProgress(project.id)}%` }}
+                    />
+                  </div>
                 </div>
 
-                <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-bg)]">
-                  <div
-                   className="h-full rounded-full bg-[var(--accent-color)]"
-                    style={{ width: `${getProjectProgress(project.id)}%` }}
-                  />
-                </div>
-              </div>
+                {/* Due Date and Actions */}
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-color)] pt-4">
+                  <div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      Due date
+                    </p>
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                      {project.dueDate
+                        ? new Date(
+                            `${project.dueDate}T12:00:00`,
+                          ).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "No due date"}
+                    </p>
+                  </div>
 
-              {/* Due Date and Actions */}
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-color)] pt-4">
-                <div>
-                  <p className="text-xs text-[var(--text-secondary)]">Due date</p>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    {project.dueDate
-                      ? new Date(
-                          `${project.dueDate}T12:00:00`,
-                        ).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })
-                      : "No due date"}
-                  </p>
-                </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEditProject(project)}
+                      className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--accent-color)]"
+                      title="Edit project"
+                    >
+                      <Pencil size={16} />
+                    </button>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleEditProject(project)}
-                    className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--accent-color)]"
-                    title="Edit project"
-                  >
-                    <Pencil size={16} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProject(project.id)}
-                    className="rounded-lg p-2 text-[#829187] hover:bg-red-500/10 hover:text-red-400"
-                    title="Delete project"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProject(project.id)}
+                      className="rounded-lg p-2 text-[#829187] hover:bg-red-500/10 hover:text-red-400"
+                      title="Delete project"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
-        )}
+            ))}
       </div>
 
       {/* Desktop Project Table */}
@@ -372,7 +397,10 @@ function Projects() {
 
           <tbody className="divide-y divide-[var(--border-color)]">
             {filteredProjects.map((project) => (
-              <tr key={project.id} className="transition hover:bg-[var(--surface-bg)]">
+              <tr
+                key={project.id}
+                className="transition hover:bg-[var(--surface-bg)]"
+              >
                 <td className="px-6 py-4">
                   <Link
                     to={`/projects/${project.id}`}
@@ -443,21 +471,21 @@ function Projects() {
               </tr>
             ))}
 
-           {filteredProjects.length === 0 && (
-  <tr>
-    <td colSpan={5} className="p-6">
-      {emptyState}
-    </td>
-  </tr>
-)}
+            {filteredProjects.length === 0 && (
+              <tr>
+                <td colSpan={5} className="p-6">
+                  {emptyState}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
 
-    <p className="mt-4 text-xs text-[var(--text-secondary)]">
+      <p className="mt-4 text-xs text-[var(--text-secondary)]">
         Showing {filteredProjects.length} of {projects.length} projects
       </p>
-      {isModalOpen && (
+      {(isModalOpen || searchParams.get("new") === "1") && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-lg rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 shadow-2xl">
             <h2 className="mb-6 text-xl font-semibold text-[var(--text-primary)]">
@@ -484,7 +512,7 @@ function Projects() {
                   })
                 }
                 placeholder="Project description"
-               className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--app-bg)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
+                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--app-bg)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
               />
 
               <select
@@ -515,7 +543,10 @@ function Projects() {
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setSearchParams({}, { replace: true });
+                  }}
                   className="rounded-lg px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-bg)]"
                 >
                   Cancel

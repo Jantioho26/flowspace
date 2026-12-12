@@ -1,5 +1,8 @@
 
+import { Link } from "react-router-dom";
+
 interface ProjectCardProps {
+  id: number;
   name: string;
   description: string;
   progress: number;
@@ -8,6 +11,7 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({
+  id,
   name,
   description,
   progress,
@@ -15,13 +19,16 @@ function ProjectCard({
   dueDate,
 }: ProjectCardProps) {
   const statusColors = {
-  "On Track": "bg-[var(--surface-bg)] text-[var(--accent-color)]",
-  "At Risk": "bg-amber-500/10 text-amber-500",
-  Completed: "bg-sky-500/10 text-sky-500",
-};
+    "On Track": "bg-[var(--surface-bg)] text-[var(--accent-color)]",
+    "At Risk": "bg-amber-500/10 text-amber-500",
+    Completed: "bg-sky-500/10 text-sky-500",
+  };
 
   return (
-  <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5">
+    <Link
+      to={`/projects/${id}`}
+      className="block rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 transition hover:border-[var(--accent-color)] focus-visible:outline-2 focus-visible:outline-[var(--accent-color)]"
+    >
       <div className="flex items-start justify-between">
         <div>
           <h3 className="font-medium text-[var(--text-primary)]">{name}</h3>
@@ -56,7 +63,7 @@ function ProjectCard({
           Due date: <span className="text-[var(--text-primary)]">{dueDate}</span>
         </p>
       </div>
-    </div>
+    </Link>
   );
 }
 

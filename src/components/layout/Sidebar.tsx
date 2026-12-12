@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import {
   LayoutDashboard,
@@ -12,8 +12,14 @@ import {
   X,
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
+
+interface Project {
+  id: number;
+  name: string;
+  color?: string;
+}
 
 interface NavItemProps {
   label: string;
@@ -43,6 +49,27 @@ function NavItem({ label, icon: Icon, to, onNavigate }: NavItemProps) {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+  const loadProjects = () => {
+    const savedProjects = localStorage.getItem("flowspace-projects");
+
+    setProjects(savedProjects ? JSON.parse(savedProjects) : []);
+  };
+
+  loadProjects();
+
+  window.addEventListener("storage", loadProjects);
+  window.addEventListener("flowspace-projects-updated", loadProjects);
+
+  return () => {
+    window.removeEventListener("storage", loadProjects);
+    window.removeEventListener("flowspace-projects-updated", loadProjects);
+  };
+}, []);
+
   return (
     <div className="flex h-full flex-col p-4">
       {/* Logo */}
@@ -83,22 +110,42 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <span className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Projects
         </span>
-        <Plus
-          size={16}
-          className="cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        />
+        <button
+  type="button"
+  onClick={() => {
+    navigate("/projects?new=1");
+    onNavigate?.();
+  }}
+  aria-label="Create a new project"
+  title="Create a new project"
+  className="rounded-md p-1 text-[var(--text-secondary)] transition hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)]"
+>
+  <Plus size={16} />
+</button>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--text-secondary)]">
-          <span className="h-2 w-2 rounded-full bg-[#A3C4A9]" />
-          Website Redesign
-        </div>
-        <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--text-secondary)]">
-          <span className="h-2 w-2 rounded-full bg-[#D6AD65]" />
-          Marketing Campaign
-        </div>
-      </div>
+     <div className="space-y-1">
+  {projects.map((project) => (
+    <NavLink
+      key={project.id}
+      to={`/projects/${project.id}`}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+          isActive
+            ? "bg-[var(--surface-bg)] text-[var(--accent-color)]"
+            : "text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)]"
+        }`
+      }
+    >
+     <span
+  className="h-2 w-2 shrink-0 rounded-full"
+  style={{ backgroundColor: project.color || "var(--accent-color)" }}
+/>
+      <span className="truncate">{project.name}</span>
+    </NavLink>
+  ))}
+</div>
 
       {/* Settings */}
       <div className="mt-auto">
