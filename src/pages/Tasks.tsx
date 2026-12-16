@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { addActivity } from "../utils/activity";
 
 interface Task {
   id: number;
   projectId: number;
   title: string;
   status: "To Do" | "In Progress" | "Done";
+  priority?: "Low" | "Medium" | "High";
+  dueDate?: string;
 }
 
 interface Project {
@@ -32,6 +35,9 @@ function Tasks() {
   >("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name">("newest");
+  const [priorityFilter, setPriorityFilter] = useState<
+  "All" | "Low" | "Medium" | "High"
+  >("All");
 
   const [selectedProjectId, setSelectedProjectid] = useState("all");
 
@@ -44,6 +50,11 @@ function Tasks() {
   const [newTaskStatus, setNewTaskStatus] = useState<
     "To Do" | "In Progress" | "Done"
   >("To Do");
+  const [newTaskPriority, setNewTaskPriority] = useState<
+  "Low" | "Medium" | "High"
+>("Medium");
+
+const [newTaskDueDate, setNewTaskDueDate] = useState("");
 
   useEffect(() => {
     localStorage.setItem("flowspace-tasks", JSON.stringify(tasks));
@@ -58,12 +69,14 @@ function Tasks() {
   const handleAddTask = () => {
     if (!newTaskTitle.trim() || !newTaskProjectId) return;
 
-    const newTask: Task = {
-      id: Date.now(),
-      projectId: Number(newTaskProjectId),
-      title: newTaskTitle.trim(),
-      status: newTaskStatus,
-    };
+   const newTask: Task = {
+  id: Date.now(),
+  projectId: Number(newTaskProjectId),
+  title: newTaskTitle.trim(),
+  status: newTaskStatus,
+  priority: newTaskPriority,
+  dueDate: newTaskDueDate,
+};
 
     setTasks((currentTasks) => [...currentTasks, newTask]);
 
@@ -71,6 +84,8 @@ function Tasks() {
     setNewTaskProjectId("");
     setNewTaskStatus("To Do");
     setIsAddTaskOpen(false);
+    setNewTaskPriority("Medium");
+    setNewTaskDueDate("");
   };
 
   const handleDeleteTask = (taskId: number) => {
@@ -78,6 +93,31 @@ function Tasks() {
       currentTasks.filter((task) => task.id !== taskId),
     );
   };
+  const handleUpdateTaskStatus = (
+  taskId: number,
+  newStatus: Task["status"],
+) => {
+  const task = tasks.find((task) => task.id === taskId);
+
+  if (!task || task.status === newStatus) return;
+
+  setTasks((currentTasks) =>
+    currentTasks.map((task) =>
+      task.id === taskId
+        ? { ...task, status: newStatus }
+        : task,
+    ),
+  );
+
+  if (newStatus === "Done") {
+    addActivity("task-completed", `Completed task: ${task.title}`);
+  } else {
+    addActivity(
+      "task-status-changed",
+      `Changed "${task.title}" to ${newStatus}`,
+    );
+  }
+};
 
   const filteredTasks = tasks.filter((task) => {
     const matchesFilter =
@@ -92,8 +132,16 @@ function Tasks() {
     const matchesProject =
       selectedProjectId === "all" ||
       task.projectId === Number(selectedProjectId);
+    const matchesPriority = 
+    priorityFilter === "All" ||
+    (task.priority ?? "Medium") === priorityFilter
 
-    return matchesFilter && matchesSearch && matchesProject;
+ return (
+  matchesFilter &&
+  matchesSearch &&
+  matchesProject &&
+  matchesPriority
+);
   });
   const sortedTasks = [...filteredTasks].sort((a, b) => {
     if (sortBy === "newest") {
@@ -117,7 +165,7 @@ function Tasks() {
       <div className="mt-6 flex justify-end">
         <button
           onClick={() => setIsAddTaskOpen(true)}
-          className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+          className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent-color)]/25 active:translate-y-0"
         >
           + Add Task
         </button>
@@ -152,6 +200,27 @@ function Tasks() {
           ),
         )}
       </div>
+
+     <div className="mt-4 flex flex-wrap items-center gap-3">
+  <label className="text-sm text-[var(--text-secondary)]">
+    Filter by priority:
+  </label>
+
+  <select
+    value={priorityFilter}
+    onChange={(e) =>
+      setPriorityFilter(
+        e.target.value as "All" | "Low" | "Medium" | "High",
+      )
+    }
+    className="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
+  >
+    <option value="All">All Priorities</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+</div>
 
       {/* Project and Sort */}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -204,24 +273,17 @@ function Tasks() {
           sortedTasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5"
-            >
+              className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 transition-all duration-200 hover:border-[var(--accent-color)] hover:shadow-md hover:shadow-[var(--accent-color)]/10"            >
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={task.status === "Done"}
-                  onChange={(e) => {
-                    setTasks((currentTasks) =>
-                      currentTasks.map((currentTask) =>
-                        currentTask.id === task.id
-                          ? {
-                              ...currentTask,
-                              status: e.target.checked ? "Done" : "To Do",
-                            }
-                          : currentTask,
-                      ),
-                    );
-                  }}
+                  onChange={(e) =>
+  handleUpdateTaskStatus(
+    task.id,
+    e.target.checked ? "Done" : "To Do",
+  )
+}
                   className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]"
                 />
 
@@ -238,6 +300,36 @@ function Tasks() {
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {getProjectName(task.projectId)}
                   </p>
+                                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                        (task.priority ?? "Medium") === "High"
+                          ? "bg-red-400/10 text-red-400"
+                          : (task.priority ?? "Medium") === "Medium"
+                            ? "bg-amber-400/10 text-amber-400"
+                            : "bg-emerald-400/10 text-emerald-400"
+                      }`}
+                    >
+                      {task.priority ?? "Medium"} Priority
+                    </span>
+
+                    {task.dueDate && (
+                      <span
+                        className={`text-xs ${
+                          task.status !== "Done" &&
+                          new Date(`${task.dueDate}T00:00:00`) < new Date(new Date().toDateString())
+                            ? "font-medium text-red-400"
+                            : "text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {task.status !== "Done" &&
+                        new Date(`${task.dueDate}T00:00:00`) < new Date(new Date().toDateString())
+                          ? "Overdue · "
+                          : "Due · "}
+                        {new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -309,7 +401,40 @@ function Tasks() {
                   <option value="To Do">To Do</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Done">Done</option>
+                               </select>
+              </div>
+
+              {/* Priority */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-[var(--text-primary)]">
+                  Priority
+                </label>
+                <select
+                  value={newTaskPriority}
+                  onChange={(e) =>
+                    setNewTaskPriority(
+                      e.target.value as "Low" | "Medium" | "High",
+                    )
+                  }
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--app-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
                 </select>
+              </div>
+
+              {/* Due Date */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-[var(--text-primary)]">
+                  Due Date
+                </label>
+                <input
+                  type="date"
+                  value={newTaskDueDate}
+                  onChange={(e) => setNewTaskDueDate(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--app-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
+                />
               </div>
             </div>
 

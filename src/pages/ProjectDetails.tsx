@@ -12,6 +12,8 @@ interface Task {
   projectId: number;
   title: string;
   status: "To Do" | "In Progress" | "Done";
+  priority?: "Low" | "Medium" | "High";
+  dueDate?: string;
 }
 
 import { Link, useParams } from "react-router-dom";
@@ -182,13 +184,49 @@ function ProjectDetails() {
                 {projectTasks.map((task) => (
                   <div
                     key={task.id}
-                    className="flex flex-col gap-3 rounded-lg bg-[var(--surface-bg)] p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_10rem_4rem] sm:items-center sm:gap-4"
+                   className="flex flex-col gap-3 rounded-lg border border-transparent bg-[var(--surface-bg)] p-4 transition-all duration-200 hover:border-[var(--accent-color)] hover:shadow-md hover:shadow-[var(--accent-color)]/10 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
                   >
-                    <p className="min-w-0 break-words text-sm text-[var(--text-primary)]">
-                      {task.title}
-                    </p>
+                    <div className="min-w-0 text-left">
+                      <p className="break-words text-sm text-[var(--text-primary)]">
+                        {task.title}
+                      </p>
+                   
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                          (task.priority ?? "Medium") === "High"
+                            ? "bg-red-400/10 text-red-400"
+                            : (task.priority ?? "Medium") === "Medium"
+                              ? "bg-amber-400/10 text-amber-400"
+                              : "bg-emerald-400/10 text-emerald-400"
+                        }`}
+                      >
+                        {task.priority ?? "Medium"} Priority
+                      </span>
 
-                    <div className="flex items-center gap-3">
+                      {task.dueDate && (
+                        <span
+                          className={`text-xs ${
+                            task.status !== "Done" &&
+                            new Date(`${task.dueDate}T00:00:00`) <
+                              new Date(new Date().toDateString())
+                              ? "font-medium text-red-400"
+                              : "text-[var(--text-secondary)]"
+                          }`}
+                        >
+                          {task.status !== "Done" &&
+                          new Date(`${task.dueDate}T00:00:00`) <
+                            new Date(new Date().toDateString())
+                            ? "Overdue · "
+                            : "Due · "}
+                          {new Date(
+                            `${task.dueDate}T00:00:00`,
+                          ).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                    </div>
+                    <div className="flex items-center gap-3 sm:w-56 sm:justify-self-end">
                       <select
                         value={task.status}
                         onChange={(e) => {
@@ -202,23 +240,32 @@ function ProjectDetails() {
                           );
                           setTasks(updatedTasks);
                         }}
-                        className="min-w-0 flex-1 appearance-none rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--text-primary)] sm:w-full"
+                        className="min-w-0 flex-1 appearance-none rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
                       >
-                       <option className="bg-[var(--card-bg)] text-[var(--text-primary)]" value="To Do">
-  To Do
-</option>
-<option className="bg-[var(--card-bg)] text-[var(--text-primary)]" value="In Progress">
-  In Progress
-</option>
-<option className="bg-[var(--card-bg)] text-[var(--text-primary)]" value="Done">
-  Done
-</option>
+                        <option
+                          className="bg-[var(--card-bg)] text-[var(--text-primary)]"
+                          value="To Do"
+                        >
+                          To Do
+                        </option>
+                        <option
+                          className="bg-[var(--card-bg)] text-[var(--text-primary)]"
+                          value="In Progress"
+                        >
+                          In Progress
+                        </option>
+                        <option
+                          className="bg-[var(--card-bg)] text-[var(--text-primary)]"
+                          value="Done"
+                        >
+                          Done
+                        </option>
                       </select>
 
                       <button
                         type="button"
                         onClick={() => handleDeleteTask(task.id)}
-                        className="shrink-0 rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-400/10"
+                        className="shrink-0 cursor-pointer rounded-lg px-3 py-2 text-xs text-red-400 transition-all duration-200 hover:bg-red-400/15 hover:text-red-300 hover:shadow-sm active:scale-95"
                       >
                         Delete
                       </button>

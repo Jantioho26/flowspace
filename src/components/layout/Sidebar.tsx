@@ -35,10 +35,10 @@ function NavItem({ label, icon: Icon, to, onNavigate }: NavItemProps) {
       end={to === "/"}
       onClick={onNavigate}
      className={({ isActive }) =>
-  `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+  `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
     isActive
-      ? "bg-[var(--surface-bg)] text-[var(--accent-color)]"
-      : "text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)]"
+      ? "bg-[var(--surface-bg)] text-[var(--accent-color)] shadow-sm"
+      : "text-[var(--text-secondary)] hover:-translate-y-0.5 hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)] hover:brightness-110 hover:shadow-sm"
   }`
 }
     >
@@ -131,12 +131,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       to={`/projects/${project.id}`}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-          isActive
-            ? "bg-[var(--surface-bg)] text-[var(--accent-color)]"
-            : "text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)]"
-        }`
-      }
+  `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
+    isActive
+      ? "bg-[var(--surface-bg)] text-[var(--accent-color)] shadow-sm"
+      : "text-[var(--text-secondary)] hover:-translate-y-0.5 hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)] hover:brightness-110 hover:shadow-sm"
+  }`
+}
     >
      <span
   className="h-2 w-2 shrink-0 rounded-full"

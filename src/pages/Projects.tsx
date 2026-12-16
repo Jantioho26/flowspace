@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { Plus, Search, Trash2, Pencil, FolderKanban } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
+import { addActivity } from "../utils/activity";
 
 interface Project {
   id: number;
@@ -119,6 +120,10 @@ function Projects() {
     event.preventDefault();
 
     if (editingProject) {
+        addActivity(
+            "project-updated", 
+            `Updated project: ${editingProject.name}`,
+        );
       // Update the existing project
       setProjects((currentProjects) =>
         currentProjects.map((project) =>
@@ -135,6 +140,10 @@ function Projects() {
       );
     } else {
       // Create a brand-new project
+      addActivity(
+      "project-created",
+      `Created project: ${newProject.name.trim()}`,
+      );
       const projectColors = [
         "#A3C4A9",
         "#D6AD65",

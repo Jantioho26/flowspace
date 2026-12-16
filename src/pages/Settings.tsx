@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check } from "lucide-react";
 
 function Settings() {
       const [theme, setTheme] = useState(() => {
@@ -98,36 +99,78 @@ function Settings() {
       </div>
 
       {/* Appearance Settings */}
-      <div className="mb-6 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--text-primary)]">Appearance</h2>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Choose a color theme for your workspace.
-        </p>
+     <div className="mt-6">
+  <label className="mb-3 block text-sm text-[var(--text-secondary)]">
+    Color Theme
+  </label>
 
-        <div className="mt-6">
-          <label className="mb-2 block text-sm text-[var(--text-secondary)]">
-            Color Theme
-          </label>
+  <div className="flex items-center gap-5">
+    {/* Forest */}
+    <button
+      type="button"
+      onClick={() => {
+        setTheme("forest");
+        localStorage.setItem("flowspace-theme", "forest");
+        document.documentElement.setAttribute("data-theme", "forest");
+      }}
+      title="Forest"
+      aria-label="Select Forest theme"
+      className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#527A60] transition-all hover:scale-110 ${
+        theme === "forest"
+          ? "ring-2 ring-[var(--text-primary)] ring-offset-4 ring-offset-[var(--card-bg)]"
+          : ""
+      }`}
+    >
+      {theme === "forest" && <Check size={20} className="text-white" />}
+    </button>
 
-          <select
-            value={theme}
-            onChange={(e) => {
-              const selectedTheme = e.target.value;
-              setTheme(selectedTheme);
-              localStorage.setItem("flowspace-theme", selectedTheme);
-              document.documentElement.setAttribute(
-                "data-theme",
-                selectedTheme,
-              );
-            }}
-            className="w-full max-w-lg rounded-lg border border-[var(--border-color)] bg-[var(--app-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
-          >
-            <option value="forest">Forest – Dark Green</option>
-            <option value="sage">Sage – Light Green</option>
-            <option value="coastal">Coastal – Light Blue</option>
-          </select>
-        </div>
-      </div>
+    {/* Sage */}
+    <button
+      type="button"
+      onClick={() => {
+        setTheme("sage");
+        localStorage.setItem("flowspace-theme", "sage");
+        document.documentElement.setAttribute("data-theme", "sage");
+      }}
+      title="Sage"
+      aria-label="Select Sage theme"
+      className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#6F9475] transition-all hover:scale-110 ${
+        theme === "sage"
+          ? "ring-2 ring-[var(--text-primary)] ring-offset-4 ring-offset-[var(--card-bg)]"
+          : ""
+      }`}
+    >
+      {theme === "sage" && <Check size={20} className="text-white" />}
+    </button>
+
+    {/* Coastal */}
+    <button
+      type="button"
+      onClick={() => {
+        setTheme("coastal");
+        localStorage.setItem("flowspace-theme", "coastal");
+        document.documentElement.setAttribute("data-theme", "coastal");
+      }}
+      title="Coastal"
+      aria-label="Select Coastal theme"
+      className={`flex h-11 w-11 items-center justify-center rounded-full bg-[#6686AB] transition-all hover:scale-110 ${
+        theme === "coastal"
+          ? "ring-2 ring-[var(--text-primary)] ring-offset-4 ring-offset-[var(--card-bg)]"
+          : ""
+      }`}
+    >
+      {theme === "coastal" && <Check size={20} className="text-white" />}
+    </button>
+  </div>
+
+  <p className="mt-4 text-xs text-[var(--text-secondary)]">
+    {theme === "forest"
+      ? "Forest · Dark Green"
+      : theme === "sage"
+        ? "Sage · Light Green"
+        : "Coastal · Light Blue"}
+  </p>
+</div>
 
 
       {/* Notification Settings */}
