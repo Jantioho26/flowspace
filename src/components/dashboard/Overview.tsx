@@ -98,35 +98,33 @@ function Overview() {
     return Math.round((completed / projectTasks.length) * 100);
   };
   const getRelativeTime = (date: string) => {
-  const activityDate = new Date(date);
-  const now = new Date();
+    const activityDate = new Date(date);
+    const now = new Date();
 
-  const seconds = Math.floor(
-    (now.getTime() - activityDate.getTime()) / 1000,
-  );
+    const seconds = Math.floor((now.getTime() - activityDate.getTime()) / 1000);
 
-  if (seconds < 60) return "Just now";
+    if (seconds < 60) return "Just now";
 
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) {
-    return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
-  }
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) {
+      return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+    }
 
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) {
-    return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
-  }
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+      return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    }
 
-  const days = Math.floor(hours / 24);
-  if (days === 1) return "Yesterday";
+    const days = Math.floor(hours / 24);
+    if (days === 1) return "Yesterday";
 
-  if (days < 7) return `${days} days ago`;
+    if (days < 7) return `${days} days ago`;
 
-  return activityDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-};
+    return activityDate.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  };
 
   return (
     <div className="p-8">
@@ -168,11 +166,11 @@ function Overview() {
           description="Projects past their due date"
         />
         <StatCard
-        title="Overdue Tasks"
-        value={overdueTasks}
-        icon={AlertCircle}
-        description="Tasks past their due date"
-        to="/tasks"
+          title="Overdue Tasks"
+          value={overdueTasks}
+          icon={AlertCircle}
+          description="Tasks past their due date"
+          to="/tasks"
         />
       </div>
 
@@ -269,22 +267,24 @@ function Overview() {
             <div className="divide-y divide-[var(--border-color)]">
               {activities.map((activity) => (
                 <div
-  key={activity.id}
-  className="flex items-start gap-4 rounded-lg p-4 transition-all duration-200 hover:bg-[var(--surface-bg)] hover:shadow-sm active:scale-[0.995]"
->
-                <div
-  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
-    activity.type === "project-created"
-      ? "bg-[#8FAED6]/10 text-[#8FAED6]"
-      : activity.type === "project-updated"
-        ? "bg-[#D6AD65]/10 text-[#D6AD65]"
-        : activity.type === "task-completed"
-          ? "bg-[#A3C4A9]/10 text-[#A3C4A9]"
-          : activity.type === "task-status-changed"
-            ? "bg-[#C49ACB]/10 text-[#C49ACB]"
-            : "bg-[#D68F8F]/10 text-[#D68F8F]"
-  }`}
->
+                  key={activity.id}
+                  className="flex items-start gap-4 rounded-lg p-4 transition-all duration-200 hover:bg-[var(--surface-bg)] hover:shadow-sm active:scale-[0.995]"
+                >
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
+                      activity.type === "project-created"
+                        ? "bg-[#8FAED6]/10 text-[#8FAED6]"
+                        : activity.type === "project-updated"
+                          ? "bg-[#D6AD65]/10 text-[#D6AD65]"
+                          : activity.type === "task-completed"
+                            ? "bg-[#A3C4A9]/10 text-[#A3C4A9]"
+                            : activity.type === "task-status-changed"
+                              ? "bg-[#C49ACB]/10 text-[#C49ACB]"
+                              : activity.type === "task-updated"
+                                ? "bg-[#D6AD65]/10 text-[#D6AD65]"
+                                : "bg-[#D68F8F]/10 text-[#D68F8F]"
+                    }`}
+                  >
                     {activity.type === "project-created" && (
                       <FolderPlus size={17} />
                     )}
@@ -297,6 +297,7 @@ function Overview() {
                     {activity.type === "task-status-changed" && (
                       <RefreshCw size={17} />
                     )}
+                    {activity.type === "task-updated" && <Pencil size={17} />}
                     {activity.type === "project-deleted" && (
                       <Trash2 size={17} />
                     )}
@@ -308,7 +309,7 @@ function Overview() {
                     </p>
 
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                     {getRelativeTime(activity.createdAt)}
+                      {getRelativeTime(activity.createdAt)}
                     </p>
                   </div>
                 </div>

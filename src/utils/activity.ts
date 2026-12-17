@@ -1,7 +1,7 @@
 
 export interface Activity {
   id: number;
-  type: "project-created" | "project-updated" | "task-completed" | "task-status-changed" | "project-deleted";
+  type: "project-created" | "project-updated" | "task-completed" | "task-status-changed" | "task-updated" | "project-deleted";
   message: string;
   createdAt: string;
 }

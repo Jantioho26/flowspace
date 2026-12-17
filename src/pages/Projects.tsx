@@ -556,14 +556,14 @@ function Projects() {
                     setIsModalOpen(false);
                     setSearchParams({}, { replace: true });
                   }}
-                  className="rounded-lg px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-bg)]"
+                  className="cursor-pointer rounded-lg px-4 py-2 text-sm text-[var(--text-secondary)] transition-all duration-200 hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)] active:scale-95"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-[var(--accent-color)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+                  className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:brightness-110 hover:shadow-md hover:shadow-[var(--accent-color)]/25 active:translate-y-0"
                 >
                   {editingProject ? "Save Changes" : "Create Project"}
                 </button>

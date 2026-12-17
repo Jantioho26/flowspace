@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Pencil } from "lucide-react";
 import { addActivity } from "../utils/activity";
 
 interface Task {
@@ -36,12 +37,13 @@ function Tasks() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name">("newest");
   const [priorityFilter, setPriorityFilter] = useState<
-  "All" | "Low" | "Medium" | "High"
+    "All" | "Low" | "Medium" | "High"
   >("All");
 
   const [selectedProjectId, setSelectedProjectid] = useState("all");
 
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const [newTaskTitle, setNewTaskTitle] = useState("");
 
@@ -51,10 +53,10 @@ function Tasks() {
     "To Do" | "In Progress" | "Done"
   >("To Do");
   const [newTaskPriority, setNewTaskPriority] = useState<
-  "Low" | "Medium" | "High"
->("Medium");
+    "Low" | "Medium" | "High"
+  >("Medium");
 
-const [newTaskDueDate, setNewTaskDueDate] = useState("");
+  const [newTaskDueDate, setNewTaskDueDate] = useState("");
 
   useEffect(() => {
     localStorage.setItem("flowspace-tasks", JSON.stringify(tasks));
@@ -69,15 +71,16 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
   const handleAddTask = () => {
     if (!newTaskTitle.trim() || !newTaskProjectId) return;
 
-   const newTask: Task = {
-  id: Date.now(),
-  projectId: Number(newTaskProjectId),
-  title: newTaskTitle.trim(),
-  status: newTaskStatus,
-  priority: newTaskPriority,
-  dueDate: newTaskDueDate,
-};
+    const newTask: Task = {
+      id: Date.now(),
+      projectId: Number(newTaskProjectId),
+      title: newTaskTitle.trim(),
+      status: newTaskStatus,
+      priority: newTaskPriority,
+      dueDate: newTaskDueDate,
+    };
 
+    
     setTasks((currentTasks) => [...currentTasks, newTask]);
 
     setNewTaskTitle("");
@@ -88,36 +91,72 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
     setNewTaskDueDate("");
   };
 
+  const handleEditTask = (task: Task) => {
+    setEditingTask(task);
+    setNewTaskTitle(task.title);
+    setNewTaskProjectId(String(task.projectId));
+    setNewTaskStatus(task.status);
+    setNewTaskPriority(task.priority ?? "Medium");
+    setNewTaskDueDate(task.dueDate ?? "");
+    setIsAddTaskOpen(true);
+  };
+
+  const handleUpdateTask = () => {
+    if (!newTaskTitle.trim() || !newTaskProjectId) return;
+
+    addActivity("task-updated", `Updated task: ${editingTask?.title}`);
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === editingTask?.id
+          ? {
+              ...task,
+              title: newTaskTitle.trim(),
+              projectId: Number(newTaskProjectId),
+              status: newTaskStatus,
+              priority: newTaskPriority,
+              dueDate: newTaskDueDate,
+            }
+          : task,
+      ),
+    );
+
+    setEditingTask(null);
+    setIsAddTaskOpen(false);
+    setNewTaskTitle("");
+    setNewTaskProjectId("");
+    setNewTaskStatus("To Do");
+    setNewTaskPriority("Medium");
+    setNewTaskDueDate("");
+  };
+
   const handleDeleteTask = (taskId: number) => {
     setTasks((currentTasks) =>
       currentTasks.filter((task) => task.id !== taskId),
     );
   };
   const handleUpdateTaskStatus = (
-  taskId: number,
-  newStatus: Task["status"],
-) => {
-  const task = tasks.find((task) => task.id === taskId);
+    taskId: number,
+    newStatus: Task["status"],
+  ) => {
+    const task = tasks.find((task) => task.id === taskId);
 
-  if (!task || task.status === newStatus) return;
+    if (!task || task.status === newStatus) return;
 
-  setTasks((currentTasks) =>
-    currentTasks.map((task) =>
-      task.id === taskId
-        ? { ...task, status: newStatus }
-        : task,
-    ),
-  );
-
-  if (newStatus === "Done") {
-    addActivity("task-completed", `Completed task: ${task.title}`);
-  } else {
-    addActivity(
-      "task-status-changed",
-      `Changed "${task.title}" to ${newStatus}`,
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === taskId ? { ...task, status: newStatus } : task,
+      ),
     );
-  }
-};
+
+    if (newStatus === "Done") {
+      addActivity("task-completed", `Completed task: ${task.title}`);
+    } else {
+      addActivity(
+        "task-status-changed",
+        `Changed "${task.title}" to ${newStatus}`,
+      );
+    }
+  };
 
   const filteredTasks = tasks.filter((task) => {
     const matchesFilter =
@@ -132,16 +171,11 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
     const matchesProject =
       selectedProjectId === "all" ||
       task.projectId === Number(selectedProjectId);
-    const matchesPriority = 
-    priorityFilter === "All" ||
-    (task.priority ?? "Medium") === priorityFilter
+    const matchesPriority =
+      priorityFilter === "All" ||
+      (task.priority ?? "Medium") === priorityFilter;
 
- return (
-  matchesFilter &&
-  matchesSearch &&
-  matchesProject &&
-  matchesPriority
-);
+    return matchesFilter && matchesSearch && matchesProject && matchesPriority;
   });
   const sortedTasks = [...filteredTasks].sort((a, b) => {
     if (sortBy === "newest") {
@@ -164,7 +198,10 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
       </p>
       <div className="mt-6 flex justify-end">
         <button
-          onClick={() => setIsAddTaskOpen(true)}
+         onClick={() => {
+  setEditingTask(null);
+  setIsAddTaskOpen(true);
+}}
           className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent-color)]/25 active:translate-y-0"
         >
           + Add Task
@@ -201,26 +238,26 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
         )}
       </div>
 
-     <div className="mt-4 flex flex-wrap items-center gap-3">
-  <label className="text-sm text-[var(--text-secondary)]">
-    Filter by priority:
-  </label>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="text-sm text-[var(--text-secondary)]">
+          Filter by priority:
+        </label>
 
-  <select
-    value={priorityFilter}
-    onChange={(e) =>
-      setPriorityFilter(
-        e.target.value as "All" | "Low" | "Medium" | "High",
-      )
-    }
-    className="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
-  >
-    <option value="All">All Priorities</option>
-    <option value="High">High</option>
-    <option value="Medium">Medium</option>
-    <option value="Low">Low</option>
-  </select>
-</div>
+        <select
+          value={priorityFilter}
+          onChange={(e) =>
+            setPriorityFilter(
+              e.target.value as "All" | "Low" | "Medium" | "High",
+            )
+          }
+          className="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
+        >
+          <option value="All">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
 
       {/* Project and Sort */}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -273,17 +310,18 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
           sortedTasks.map((task) => (
             <div
               key={task.id}
-              className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 transition-all duration-200 hover:border-[var(--accent-color)] hover:shadow-md hover:shadow-[var(--accent-color)]/10"            >
+              className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 transition-all duration-200 hover:border-[var(--accent-color)] hover:shadow-md hover:shadow-[var(--accent-color)]/10"
+            >
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={task.status === "Done"}
                   onChange={(e) =>
-  handleUpdateTaskStatus(
-    task.id,
-    e.target.checked ? "Done" : "To Do",
-  )
-}
+                    handleUpdateTaskStatus(
+                      task.id,
+                      e.target.checked ? "Done" : "To Do",
+                    )
+                  }
                   className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]"
                 />
 
@@ -300,7 +338,7 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {getProjectName(task.projectId)}
                   </p>
-                                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                         (task.priority ?? "Medium") === "High"
@@ -317,16 +355,20 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
                       <span
                         className={`text-xs ${
                           task.status !== "Done" &&
-                          new Date(`${task.dueDate}T00:00:00`) < new Date(new Date().toDateString())
+                          new Date(`${task.dueDate}T00:00:00`) <
+                            new Date(new Date().toDateString())
                             ? "font-medium text-red-400"
                             : "text-[var(--text-secondary)]"
                         }`}
                       >
                         {task.status !== "Done" &&
-                        new Date(`${task.dueDate}T00:00:00`) < new Date(new Date().toDateString())
+                        new Date(`${task.dueDate}T00:00:00`) <
+                          new Date(new Date().toDateString())
                           ? "Overdue · "
                           : "Due · "}
-                        {new Date(`${task.dueDate}T00:00:00`).toLocaleDateString()}
+                        {new Date(
+                          `${task.dueDate}T00:00:00`,
+                        ).toLocaleDateString()}
                       </span>
                     )}
                   </div>
@@ -337,7 +379,14 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
                 <span className="rounded-full bg-[var(--surface-bg)] px-3 py-1 text-xs text-[var(--accent-color)]">
                   {task.status}
                 </span>
-
+                <button
+                  type="button"
+                  onClick={() => handleEditTask(task)}
+                  className="text-[var(--text-secondary)] hover:text-[var(--accent-color)] transition-colors"
+                  aria-label={`Edit ${task.title}`}
+                >
+                  <Pencil size={16} />
+                </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteTask(task.id)}
@@ -353,7 +402,9 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
       {isAddTaskOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-md rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6">
-            <h2 className="text-xl font-semibold text-[var(--text-primary)]">Add New Task</h2>
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
+              {editingTask ? "Edit Task" : "Add New Task"}
+            </h2>
 
             <div className="mt-6 space-y-4">
               <div>
@@ -401,7 +452,7 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
                   <option value="To Do">To Do</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Done">Done</option>
-                               </select>
+                </select>
               </div>
 
               {/* Priority */}
@@ -440,17 +491,20 @@ const [newTaskDueDate, setNewTaskDueDate] = useState("");
 
             <div className="mt-8 flex justify-end gap-3">
               <button
-                onClick={() => setIsAddTaskOpen(false)}
-                className="cursor-pointer rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-bg)]"
+                onClick={() => {
+                  setIsAddTaskOpen(false);
+                  setEditingTask(null);
+                }}
+                className="cursor-pointer rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] transition-all duration-200 hover:bg-[var(--surface-bg)] hover:text-[var(--text-primary)] active:scale-95"
               >
                 Cancel
               </button>
 
               <button
-                onClick={handleAddTask}
-                className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+                onClick={editingTask ? handleUpdateTask : handleAddTask}
+                className="cursor-pointer rounded-lg bg-[var(--accent-color)] px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:brightness-110 hover:shadow-md hover:shadow-[var(--accent-color)]/25 active:translate-y-0"
               >
-                Save Task
+                {editingTask ? "Save Changes" : "Save Task"}
               </button>
             </div>
           </div>
