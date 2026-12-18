@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { addActivity } from "../utils/activity";
+import { useNavigate } from "react-router-dom";
 
 interface Task {
   id: number;
@@ -57,6 +58,7 @@ function Tasks() {
   >("Medium");
 
   const [newTaskDueDate, setNewTaskDueDate] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     localStorage.setItem("flowspace-tasks", JSON.stringify(tasks));
@@ -288,15 +290,31 @@ function Tasks() {
       </div>
 
       <div className="mt-8 space-y-4">
-        {tasks.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-8 text-center">
-            <h2 className="text-lg font-medium text-[var(--text-primary)]">
-              No tasks yet
-            </h2>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              Your tasks will appear here.
-            </p>
-          </div>
+       {tasks.length === 0 ? (
+  <div className="rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--card-bg)] p-10 text-center">
+    <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+      No tasks yet
+    </h2>
+
+    <p className="mt-2 text-sm text-[var(--text-secondary)]">
+      Get started by creating your first task and organizing your work.
+    </p>
+
+    <button
+     onClick={() => {
+  if (projects.length === 0) {
+    navigate("/projects?new=1");
+    return;
+  }
+
+  setEditingTask(null);
+  setIsAddTaskOpen(true);
+}}
+      className="mt-5 rounded-lg bg-[var(--accent-color)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+    >
+      + Add your first task
+    </button>
+  </div>
         ) : filteredTasks.length === 0 ? (
           <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-8 text-center">
             <h2 className="text-lg font-medium text-[var(--text-primary)]">

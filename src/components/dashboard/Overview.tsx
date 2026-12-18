@@ -79,12 +79,16 @@ function Overview() {
   ).length;
 
   const overdueProjects = projects.filter((project) => {
-    return (
-      project.dueDate &&
-      new Date(`${project.dueDate}T00:00:00`) < new Date() &&
-      project.status !== "Completed"
-    );
-  }).length;
+  if (!project.dueDate || project.status === "Completed") {
+    return false;
+  }
+
+  const dueDate = new Date(`${project.dueDate}T00:00:00`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return dueDate < today;
+}).length;
 
   const getProjectProgress = (projectId: number) => {
     const projectTasks = tasks.filter((task) => task.projectId === projectId);
@@ -138,7 +142,7 @@ function Overview() {
         </p>
       </div>
       {/* statistics */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <StatCard
           title="Total Projects"
           value={projects.length}
