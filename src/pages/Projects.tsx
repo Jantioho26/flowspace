@@ -270,36 +270,38 @@ function Projects() {
             });
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-2 rounded-lg bg-[var(--accent-color)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent-color)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
         >
           <Plus size={17} />
           Add Project
         </button>
       </div>
 
-      {/* Search and filters */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex w-full max-w-sm items-center gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2.5">
-          <Search size={17} className="text-[var(--text-secondary)]" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search projects..."
-            className="w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-          />
-        </div>
+    {/* Search and filters */}
+{projects.length > 0 && (
+  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="flex w-full max-w-sm items-center gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2.5">
+      <Search size={17} className="text-[var(--text-secondary)]" />
+      <input
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search projects..."
+        className="w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+      />
+    </div>
 
-        <select
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          className="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
-        >
-          <option value="All">All Projects</option>
-          <option value="On Track">On Track</option>
-          <option value="At Risk">At Risk</option>
-          <option value="Completed">Completed</option>
-        </select>
-      </div>
+    <select
+      value={filter}
+      onChange={(event) => setFilter(event.target.value)}
+      className="rounded-lg border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none"
+    >
+      <option value="All">All Projects</option>
+      <option value="On Track">On Track</option>
+      <option value="At Risk">At Risk</option>
+      <option value="Completed">Completed</option>
+    </select>
+  </div>
+)}
 
       {/* Projects table */}
 
@@ -371,7 +373,7 @@ function Projects() {
                     <button
                       type="button"
                       onClick={() => handleEditProject(project)}
-                      className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--surface-bg)] hover:text-[var(--accent-color)]"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--surface-bg)] hover:text-[var(--accent-color)]"
                       title="Edit project"
                     >
                       <Pencil size={16} />
@@ -380,7 +382,7 @@ function Projects() {
                     <button
                       type="button"
                       onClick={() => handleDeleteProject(project.id)}
-                      className="rounded-lg p-2 text-[#829187] hover:bg-red-500/10 hover:text-red-400"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[#829187] transition hover:bg-red-500/10 hover:text-red-400"
                       title="Delete project"
                     >
                       <Trash2 size={16} />
