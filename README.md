@@ -81,7 +81,7 @@ Production Build
 - To create a production build:
 npm run build
 
-###About the Project
+### About the Project
 
 FlowSpace was built as a portfolio project to strengthen my frontend development skills, with a focus on building reusable React components, working with TypeScript, managing application state, and creating responsive user interfaces.
 
