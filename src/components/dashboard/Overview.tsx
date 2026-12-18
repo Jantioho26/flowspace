@@ -131,7 +131,7 @@ function Overview() {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Page Heading */}
       <div className="mb-8">
         <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
@@ -162,12 +162,14 @@ function Overview() {
           value={inProgressTasks}
           icon={Clock3}
           description="Tasks currently underway"
+          to="/tasks"
         />
         <StatCard
           title="Overdue Projects"
           value={overdueProjects}
           icon={AlertCircle}
           description="Projects past their due date"
+          to="/projects"
         />
         <StatCard
           title="Overdue Tasks"

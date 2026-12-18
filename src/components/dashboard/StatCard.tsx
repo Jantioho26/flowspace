@@ -42,7 +42,7 @@ function StatCard({
         return (
             <Link
                 to={to}
-                className="group block rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-color)] hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent-color)]/10 focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] active:translate-y-0"
+                className="group block rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 sm:p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent-color)] hover:brightness-110 hover:shadow-lg hover:shadow-[var(--accent-color)]/10 focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] active:translate-y-0"
             >
                 {cardContent}
             </Link>
@@ -50,7 +50,7 @@ function StatCard({
     }
 
     return (
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-5">
+        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 sm:p-5">
             {cardContent}
         </div>
     );
